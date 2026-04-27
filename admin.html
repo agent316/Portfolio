@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Portfolio Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --off-black: #0f0f0f;
+    --surface: #141414;
+    --surface-2: #1c1c1c;
+    --surface-3: #242424;
+    --white: #f5f0eb;
+    --white-dim: rgba(245,240,235,0.55);
+    --white-faint: rgba(245,240,235,0.10);
+    --violet: #8B5CF6;
+    --violet-bright: #a78bfa;
+    --violet-glow: rgba(139,92,246,0.12);
+    --amber: #F59E0B;
+    --amber-bright: #fbbf24;
+    --border: rgba(245,240,235,0.08);
+    --border-hover: rgba(245,240,235,0.16);
+    --danger: #ef4444;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* LOGIN */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .login-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border-hover);
+    border-radius: 4px;
+    padding: 56px 48px;
+    width: 400px;
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.6s cubic-bezier(0.23,1,0.32,1);
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .login-label {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 32px;
+  }
+  .login-label-line { width: 28px; height: 1px; background: var(--violet); }
+  .login-label-text { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violet-bright); }
+
+  .login-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 28px; font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .login-sub { font-size: 13px; color: var(--white-dim); margin-bottom: 40px; }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-bottom: 8px;
+  }
+  input[type="password"], input[type="text"], input[type="email"], textarea, select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px 16px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.25s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--violet); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: var(--surface-2); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-violet { background: var(--violet); color: var(--white); }
+  .btn-violet:hover { background: var(--violet-bright); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    color: var(--white-dim);
+  }
+  .btn-outline:hover { border-color: var(--amber); color: var(--white); }
+  .btn-danger { background: transparent; border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+  .btn-danger:hover { background: rgba(239,68,68,0.1); }
+  .btn-sm { padding: 7px 14px; font-size: 11px; }
+
+  .error-msg {
+    font-size: 12px; color: var(--danger);
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* DASHBOARD */
+  #dashboard { display: none; }
+
+  .dash-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .dash-logo {
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violet-bright);
+  }
+  .dash-header-actions { display: flex; gap: 12px; align-items: center; }
+
+  .dash-body {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* Left panel - upload form */
+  .dash-form-panel {
+    background: var(--off-black);
+    border-right: 1px solid var(--border);
+    padding: 36px;
+    overflow-y: auto;
+    max-height: calc(100vh - 65px);
+    position: sticky; top: 65px;
+  }
+
+  .panel-title {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--white-dim); margin-bottom: 28px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .form-group { margin-bottom: 20px; }
+
+  /* Upload drop zone */
+  .upload-zone {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-hover);
+    border-radius: 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.25s, background 0.25s;
+    position: relative; overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--violet); background: var(--violet-glow); }
+  .upload-zone-icon {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border-hover);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--white-dim);
+    transition: border-color 0.25s;
+  }
+  .upload-zone:hover .upload-zone-icon { border-color: var(--violet); color: var(--violet-bright); }
+  .upload-zone p { font-size: 12px; color: var(--white-dim); }
+  .upload-zone span { font-size: 10px; color: rgba(245,240,235,0.3); letter-spacing: 0.08em; }
+  #fileInput { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  #previewImg { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Right panel - project list */
+  .dash-list-panel {
+    padding: 36px;
+    overflow-y: auto;
+  }
+
+  .list-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;
+  }
+  .project-count {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 40px;
+    color: var(--amber-bright);
+    line-height: 1;
+  }
+  .project-count-label {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white-dim);
+    margin-top: 4px;
+  }
+
+  .project-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .proj-row {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px 16px;
+    transition: border-color 0.25s, transform 0.25s;
+    animation: fadeIn 0.4s cubic-bezier(0.23,1,0.32,1);
+  }
+  .proj-row:hover { border-color: var(--border-hover); transform: translateX(4px); }
+
+  .proj-thumb {
+    width: 72px; height: 48px;
+    object-fit: cover;
+    background: var(--surface-2);
+    border-radius: 1px;
+    display: block;
+  }
+  .proj-thumb-empty {
+    width: 72px; height: 48px;
+    background: var(--surface-2);
+    border-radius: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--white-dim);
+  }
+
+  .proj-info { min-width: 0; }
+  .proj-name {
+    font-size: 14px; font-weight: 500; margin-bottom: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .proj-meta { display: flex; gap: 10px; align-items: center; }
+  .proj-cat {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--violet-bright);
+    padding: 2px 8px;
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 1px;
+  }
+  .proj-date { font-size: 11px; color: var(--white-dim); }
+
+  .proj-actions { display: flex; gap: 6px; }
+
+  /* Move buttons */
+  .btn-move {
+    background: var(--surface-2); border: none; border-radius: 2px;
+    color: var(--white-dim); cursor: pointer;
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: background 0.2s, color 0.2s;
+  }
+  .btn-move:hover { background: var(--surface-3); color: var(--white); }
+
+  /* Empty state */
+  .empty-list {
+    text-align: center; padding: 80px 40px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+  .empty-list p { font-size: 13px; color: var(--white-dim); margin-bottom: 8px; }
+
+  /* Toast notification */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-hover);
+    border-left: 3px solid var(--violet);
+    border-radius: 2px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--white);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+    z-index: 999;
+    min-width: 240px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-left-color: #22c55e; }
+  .toast.error { border-left-color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-glow"></div>
+  <div class="login-box">
+    <div class="login-label">
+      <div class="login-label-line"></div>
+      <span class="login-label-text">Admin Access</span>
+    </div>
+    <h1 class="login-title">Portfolio<br>Dashboard</h1>
+    <p class="login-sub">Enter your password to manage your work.</p>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-violet" onclick="login()" style="width: 100%; justify-content: center; margin-top: 8px;">
+      Enter →
+    </button>
+    <div class="error-msg" id="loginError">Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="dash-header">
+    <span class="dash-logo">◆ Admin Dashboard</span>
+    <div class="dash-header-actions">
+      <a href="index.html" class="btn btn-outline btn-sm">← View Portfolio</a>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <!-- UPLOAD FORM -->
+    <div class="dash-form-panel">
+      <div class="panel-title" id="formModeLabel">Add new project</div>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+        <img id="previewImg" alt="Preview">
+        <div id="uploadPlaceholder">
+          <div class="upload-zone-icon">↑</div>
+          <p>Drop image or click to upload</p>
+          <span>JPG, PNG, WEBP — max 5MB</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Project title *</label>
+        <input type="text" id="titleInput" placeholder="Brand Identity for Acme Co.">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="descInput" placeholder="Brief description of the project — what you did, what made it special."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="catInput">
+            <option value="brand">Brand</option>
+            <option value="visual">Visual</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <input type="text" id="yearInput" placeholder="2024">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tags (comma separated)</label>
+        <input type="text" id="tagsInput" placeholder="Logo, Identity, Strategy">
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 8px;">
+        <button class="btn btn-violet" onclick="saveProject()" style="flex: 1; justify-content: center;" id="saveBtn">
+          Add project →
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="cancelEdit()" id="cancelBtn" style="display: none;">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- PROJECT LIST -->
+    <div class="dash-list-panel">
+      <div class="list-header">
+        <div>
+          <div class="project-count" id="projectCount">0</div>
+          <div class="project-count-label">Projects published</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearAll()" id="clearBtn" style="display:none;">Clear all</button>
+      </div>
+
+      <div class="project-list" id="projectList">
+        <div class="empty-list">
+          <p>No projects yet.</p>
+          <p>Use the form on the left to add your first piece.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // --- Auth ---
+  // Change this password to something only you know
+  const ADMIN_PASSWORD = 'design2025';
+  const SESSION_KEY = 'portfolio_admin_session';
+
+  function login() {
+    const val = document.getElementById('passwordInput').value;
+    if (val === ADMIN_PASSWORD) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      renderList();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+      document.getElementById('passwordInput').value = '';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+  }
+
+  document.getElementById('passwordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+  });
+
+  if (sessionStorage.getItem(SESSION_KEY)) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+  }
+
+  // --- Data ---
+  function getProjects() {
+    try { return JSON.parse(localStorage.getItem('portfolio_projects') || '[]'); } catch(e) { return []; }
+  }
+  function saveProjects(list) {
+    localStorage.setItem('portfolio_projects', JSON.stringify(list));
+    renderList();
+  }
+
+  // --- Upload ---
+  let currentImageBase64 = null;
+  let editingIndex = null;
+
+  const uploadZone = document.getElementById('uploadZone');
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+  });
+
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) processFile(file);
+  }
+
+  function processFile(file) {
+    if (file.size > 5 * 1024 * 1024) { showToast('File too large (max 5MB)', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentImageBase64 = ev.target.result;
+      const img = document.getElementById('previewImg');
+      img.src = currentImageBase64;
+      img.style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // --- Save project ---
+  function saveProject() {
+    const title = document.getElementById('titleInput').value.trim();
+    const desc = document.getElementById('descInput').value.trim();
+    const cat = document.getElementById('catInput').value;
+    const year = document.getElementById('yearInput').value.trim();
+    const tags = document.getElementById('tagsInput').value.trim();
+
+    if (!title) { showToast('Please add a project title', 'error'); return; }
+    if (!currentImageBase64 && editingIndex === null) { showToast('Please upload an image', 'error'); return; }
+
+    const projects = getProjects();
+    const project = {
+      title, description: desc, category: cat, year: year || new Date().getFullYear(),
+      tags: tags ? tags.split(',').map(t => t.trim()) : [],
+      image: currentImageBase64 || (editingIndex !== null ? projects[editingIndex].image : ''),
+      createdAt: editingIndex !== null ? projects[editingIndex].createdAt : Date.now()
+    };
+
+    if (editingIndex !== null) {
+      projects[editingIndex] = project;
+      showToast('Project updated ✓', 'success');
+    } else {
+      projects.unshift(project);
+      showToast('Project added ✓', 'success');
+    }
+
+    saveProjects(projects);
+    resetForm();
+  }
+
+  function resetForm() {
+    document.getElementById('titleInput').value = '';
+    document.getElementById('descInput').value = '';
+    document.getElementById('catInput').value = 'brand';
+    document.getElementById('yearInput').value = '';
+    document.getElementById('tagsInput').value = '';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('uploadPlaceholder').style.display = 'flex';
+    currentImageBase64 = null;
+    editingIndex = null;
+    document.getElementById('saveBtn').textContent = 'Add project →';
+    document.getElementById('cancelBtn').style.display = 'none';
+    document.getElementById('formModeLabel').textContent = 'Add new project';
+  }
+
+  function cancelEdit() { resetForm(); }
+
+  function deleteProject(i) {
+    if (!confirm('Delete this project?')) return;
+    const p = getProjects();
+    p.splice(i, 1);
+    saveProjects(p);
+    if (editingIndex === i) resetForm();
+    showToast('Project deleted', 'error');
+  }
+
+  function editProject(i) {
+    const p = getProjects();
+    const proj = p[i];
+    editingIndex = i;
+    document.getElementById('titleInput').value = proj.title;
+    document.getElementById('descInput').value = proj.description || '';
+    document.getElementById('catInput').value = proj.category;
+    document.getElementById('yearInput').value = proj.year || '';
+    document.getElementById('tagsInput').value = (proj.tags || []).join(', ');
+    if (proj.image) {
+      currentImageBase64 = proj.image;
+      const img = document.getElementById('previewImg');
+      img.src = proj.image; img.style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+    }
+    document.getElementById('saveBtn').textContent = 'Update project →';
+    document.getElementById('cancelBtn').style.display = 'inline-flex';
+    document.getElementById('formModeLabel').textContent = 'Editing project';
+    document.querySelector('.dash-form-panel').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function moveProject(i, dir) {
+    const p = getProjects();
+    const target = i + dir;
+    if (target < 0 || target >= p.length) return;
+    [p[i], p[target]] = [p[target], p[i]];
+    saveProjects(p);
+  }
+
+  function clearAll() {
+    if (!confirm('Delete ALL projects? This cannot be undone.')) return;
+    localStorage.removeItem('portfolio_projects');
+    renderList();
+    showToast('All projects cleared', 'error');
+  }
+
+  // --- Render ---
+  function renderList() {
+    const projects = getProjects();
+    const list = document.getElementById('projectList');
+    const countEl = document.getElementById('projectCount');
+    const clearBtn = document.getElementById('clearBtn');
+    countEl.textContent = projects.length;
+    clearBtn.style.display = projects.length ? 'inline-flex' : 'none';
+
+    if (projects.length === 0) {
+      list.innerHTML = `<div class="empty-list"><p>No projects yet.</p><p>Use the form on the left to add your first piece.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = projects.map((p, i) => `
+      <div class="proj-row">
+        ${p.image
+          ? `<img class="proj-thumb" src="${p.image}" alt="${p.title}">`
+          : `<div class="proj-thumb-empty">□</div>`}
+        <div class="proj-info">
+          <div class="proj-name">${p.title}</div>
+          <div class="proj-meta">
+            <span class="proj-cat">${p.category}</span>
+            <span class="proj-date">${p.year || ''}</span>
+          </div>
+        </div>
+        <div class="proj-actions">
+          <button class="btn-move" onclick="moveProject(${i}, -1)" title="Move up">↑</button>
+          <button class="btn-move" onclick="moveProject(${i}, 1)" title="Move down">↓</button>
+          <button class="btn btn-outline btn-sm" onclick="editProject(${i})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProject(${i})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // --- Toast ---
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Initial render
+  if (sessionStorage.getItem(SESSION_KEY)) renderList();
+</script>
+</body>
+</html>
